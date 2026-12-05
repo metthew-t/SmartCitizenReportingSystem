@@ -26,5 +26,11 @@
   "tab_home": "Gabaasa",
   "tab_map": "Kaartaa",
   "tab_history": "Seenaa",
-  "tab_profile": "Ibsama"
+  "tab_profile": "Ibsama",
+  "call_991_badge": "BILBILA BILISAA",
+  "call_991_title": "991 Bilbili — Gabaasa Bilisaa",
+  "call_991_desc": "Haala ariifachiisaa ykn sagaleedhaan gabaasuu barbaadduu? Kaffaltii malee 991 bilbiluuf tuqaa — yeroodhuma sana bilbila.",
+  "call_991_button": "991 BILISAAN BILBILI",
+  "call_991_unavailable": "Meeshaa kana irratti bilbiluun hin danda'amu.",
+  "call_991_dialer_hint": "Lakkoofsi 991 banameera. Kallattiin akka bilbiluuf hayyama bilbilaa kennaa."
 }

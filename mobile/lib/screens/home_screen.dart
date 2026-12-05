@@ -8,6 +8,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../services/api_config.dart';
 import '../services/database_helper.dart';
 import '../services/sync_service.dart';
+import '../widgets/free_call_991_card.dart';
 import '../theme.dart';
 import 'submit_report_screen.dart';
 import 'report_details_screen.dart';
@@ -398,7 +399,11 @@ class DashboardContent extends StatelessWidget {
                         },
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
+
+                    // Instant Toll-Free 991 Incident Hotline Card
+                    const FreeCall991Card(),
+                    const SizedBox(height: 14),
 
                     // Feature 4: Administrative Appeals (Iyyannoo) Management Button
                     OutlinedButton.icon(

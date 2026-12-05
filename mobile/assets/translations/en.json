@@ -26,5 +26,11 @@
   "tab_home": "Home",
   "tab_map": "Map",
   "tab_history": "History",
-  "tab_profile": "Profile"
+  "tab_profile": "Profile",
+  "call_991_badge": "FREE CALL",
+  "call_991_title": "Call 991 — Free Incident Call",
+  "call_991_desc": "Urgent incident or prefer to report by voice? Tap to call 991 toll-free — starts ringing immediately.",
+  "call_991_button": "CALL 991 FREE",
+  "call_991_unavailable": "Phone calling is not supported on this device.",
+  "call_991_dialer_hint": "Dialer opened with 991. Allow Phone permission for instant ringing."
 }

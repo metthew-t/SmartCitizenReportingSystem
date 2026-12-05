@@ -10,6 +10,7 @@ import 'home_screen.dart';
 import '../services/api_config.dart';
 import '../services/sync_service.dart';
 import '../services/database_helper.dart';
+import '../widgets/free_call_991_card.dart';
 import '../theme.dart';
 import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -688,6 +689,10 @@ class _SubmitReportScreenState extends State<SubmitReportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Instant 991 Toll-Free Hotline Choice when starting a report
+                  const FreeCall991Card(compact: true),
+                  const SizedBox(height: 18),
+
                   // Location Status / Warning
                   if (_isLoadingLocation)
                     Container(

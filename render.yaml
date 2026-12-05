@@ -7,13 +7,19 @@ services:
     dockerContext: backend
     envVars:
       - key: DATABASE_URL
-        sync: false # User must provide this in the Render dashboard from Neon
+        sync: false # Set your Supabase PostgreSQL Connection URI (Pooler port 6543 or Session port 5432)
+      - key: DB_SSL_REQUIRE
+        value: "True"
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
         value: "*"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: FIREBASE_SERVER_KEY
+        sync: false
       - key: TEXTBEE_API_KEY
         sync: false
       - key: TEXTBEE_DEVICE_ID
