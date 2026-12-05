@@ -3,7 +3,7 @@
 class ApiConfig {
   /// Production Render URL (Default)
   static const String productionBaseUrl =
-      'https://smartcitizenreportingsystem.onrender.com/api/v1';
+      'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1';
 
   /// Android Emulator (10.0.2.2 points to host PC's localhost:8000)
   static const String emulatorBaseUrl = 'http://10.0.2.2:8000/api/v1';

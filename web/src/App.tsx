@@ -19,7 +19,7 @@ import { startKeepAlive } from './keepAlive'
 import { validatePasswordRules, isStrongPassword } from './utils/passwordPolicy'
 import { Colors, Styles } from './theme'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 // Department list for officer registration (names must match backend exactly)
 const DEPT_NAMES = [

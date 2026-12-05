@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../theme.dart';
 import 'home_screen.dart';
 
-const String _base = 'https://smartcitizenreportingsystem.onrender.com/api/v1';
+const String _base = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1';
 
 // ── Entry point ───────────────────────────────────────────────────────────────
 

@@ -21,7 +21,7 @@ interface Notification {
   is_read?: boolean
 }
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 export default function DashboardLayout() {
   const { logout, departmentName, user, role, token } = useAuthStore()

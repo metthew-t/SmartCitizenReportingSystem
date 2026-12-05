@@ -4,7 +4,7 @@ import { useLanguageStore, Language } from '../store/languageStore'
 import { Settings as SettingsIcon, User, Bell, Globe, Shield, Database, Camera, Edit2, Check, X, Lock, KeyRound, ShieldCheck, Trash2 } from 'lucide-react'
 import { validatePasswordRules, isStrongPassword } from '../utils/passwordPolicy'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 export default function Settings() {
   const { user, departmentName, role, token, updateUser } = useAuthStore()

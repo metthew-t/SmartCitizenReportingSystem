@@ -1,6 +1,6 @@
 import { useAuthStore } from '../store/authStore'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 export interface AuditEventPayload {
   action: string

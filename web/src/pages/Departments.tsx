@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { useAuthStore } from '../store/authStore'
 import { Building2, Search } from 'lucide-react'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 interface Report {
   id: number

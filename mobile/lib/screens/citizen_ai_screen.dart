@@ -326,7 +326,7 @@ class _CitizenAiScreenState extends State<CitizenAiScreen> {
     if (_matches(q, ['officer', 'manager', 'admin', 'mayor', 'web', 'dashboard', 'staff', 'employee'])) {
       return '👮 **For Officers & Administrators:**\n\n'
           'Officers, department managers, and city administrators use the **web dashboard** at:\n'
-          'https://smartcitizenreportingsystem.onrender.com\n\n'
+          'https://smartcitizenreportingsystem-1gsu.onrender.com\n\n'
           '**Login credentials** are provided by City Administration.\n\n'
           'The web portal allows:\n'
           '• Viewing and managing all reports for your department\n'

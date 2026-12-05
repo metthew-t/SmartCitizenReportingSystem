@@ -10,7 +10,7 @@ import {
 import { exportToWord, exportToExcel, exportAllReportsToExcel } from '../utils/reportExporter'
 import { logAuditEvent } from '../utils/auditLogger'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 interface OfficialReport {
   id: number

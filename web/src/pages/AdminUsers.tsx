@@ -3,7 +3,7 @@ import { useAuthStore } from '../store/authStore'
 import { Trash2, User, Building2, Shield, Search, Plus, X, KeyRound, Edit2, Phone, Mail, Crown, Sparkles, Check, ShieldAlert, Eye, EyeOff } from 'lucide-react'
 import { validatePasswordRules, isStrongPassword, generateStrongPassword } from '../utils/passwordPolicy'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 interface UserData {
   id: number

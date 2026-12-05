@@ -2,7 +2,7 @@ import React from 'react'
 import { MessageSquare, Send, Building2, Users, Search, Circle, CheckCheck, Eye, X, Clock } from 'lucide-react'
 import { useAuthStore } from '../store/authStore'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 export default function DeptChat() {
   const { token, user, role } = useAuthStore()

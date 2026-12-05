@@ -74,13 +74,13 @@ export default function ReportDetails() {
         // Mark in-app case notifications as read on backend
         const token = useAuthStore.getState().token
         if (token) {
-          fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/notifications/`, { headers: { 'Authorization': `Bearer ${token}` } })
+          fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/notifications/`, { headers: { 'Authorization': `Bearer ${token}` } })
             .then(r => r.ok ? r.json() : [])
             .then(list => {
               const arr = Array.isArray(list) ? list : (list.results || [])
               for (const n of arr) {
                 if (String(n.report_id) === String(id) && !n.is_read) {
-                  fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/notifications/${n.id}/mark_read/`, {
+                  fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/notifications/${n.id}/mark_read/`, {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}` }
                   }).catch(() => {})
@@ -99,7 +99,7 @@ export default function ReportDetails() {
         const token = useAuthStore.getState().token
         const headers = { 'Authorization': `Bearer ${token}` }
         
-        const repRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/`, { headers })
+        const repRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/`, { headers })
         let data: any = null;
         if (repRes.ok) {
           data = await repRes.json()
@@ -145,28 +145,28 @@ export default function ReportDetails() {
           })
         }
         
-        const deptsRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/departments/`, { headers })
+        const deptsRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/departments/`, { headers })
         if (deptsRes.ok) {
           const deptsData = await deptsRes.json()
           setDepartments(Array.isArray(deptsData) ? deptsData : deptsData.results || [])
         }
 
         if (useAuthStore.getState().role === 'department_manager' && data && data.primary_department) {
-          const offRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/departments/${data.primary_department}/officers/`, { headers })
+          const offRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/departments/${data.primary_department}/officers/`, { headers })
           if (offRes.ok) {
             setOfficers(await offRes.json())
           }
         }
         
-        const msgRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/messages/?report=${id}`, { headers })
+        const msgRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/messages/?report=${id}`, { headers })
         if (msgRes.ok) {
           const msgData = await msgRes.json()
           setMessages(Array.isArray(msgData) ? msgData : (msgData.results || []))
         }
 
-        const histRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/status_history/`, { headers })
+        const histRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/status_history/`, { headers })
         try {
-          const auditRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/audit_trail/`, { headers })
+          const auditRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/audit_trail/`, { headers })
           if (auditRes.ok) {
             const auditData = await auditRes.json()
             setAuditTrail(auditData.audit_chain || [])
@@ -192,7 +192,7 @@ export default function ReportDetails() {
       try {
         const token = useAuthStore.getState().token
         const headers = { 'Authorization': `Bearer ${token}` }
-        const msgRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/messages/?report=${id}`, { headers })
+        const msgRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/messages/?report=${id}`, { headers })
         if (msgRes.ok) {
           const msgData = await msgRes.json()
           const newMessages = Array.isArray(msgData) ? msgData : (msgData.results || [])
@@ -212,7 +212,7 @@ export default function ReportDetails() {
     if (!newMessage.trim()) return;
     try {
       const token = useAuthStore.getState().token
-      const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/messages/`, {
+      const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/messages/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -242,7 +242,7 @@ export default function ReportDetails() {
     setStatusUpdating(true)
     try {
       const token = useAuthStore.getState().token
-      const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/update_status/`, {
+      const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/update_status/`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus, note: note || '' })
@@ -251,7 +251,7 @@ export default function ReportDetails() {
         setReport((prev: any) => ({ ...prev, status: newStatus }))
         setStatusMsg({ type: 'success', text: `✅ Status updated to ${STATUS_LABELS[newStatus] || newStatus}` })
         // Refresh status history
-        const histRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/status_history/`, {
+        const histRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/status_history/`, {
           headers: { 'Authorization': `Bearer ${token}` }
         })
         if (histRes.ok) setStatusHistory(await histRes.json())
@@ -279,7 +279,7 @@ export default function ReportDetails() {
     setAppealMsg(null)
     try {
       const token = useAuthStore.getState().token
-      const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/appeals/${appealModal.appeal.id}/review/`, {
+      const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/appeals/${appealModal.appeal.id}/review/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -296,11 +296,11 @@ export default function ReportDetails() {
         setAppealDecision('')
         setStatusMsg({ type: 'success', text: `Official Appeal decision recorded: ${appealStatus}` })
         // Refresh report
-        const repRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/`, {
+        const repRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/`, {
           headers: { 'Authorization': `Bearer ${token}` }
         })
         if (repRes.ok) setReport(await repRes.json())
-        const histRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/status_history/`, {
+        const histRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/status_history/`, {
           headers: { 'Authorization': `Bearer ${token}` }
         })
         if (histRes.ok) setStatusHistory(await histRes.json())
@@ -323,7 +323,7 @@ export default function ReportDetails() {
     setStatusUpdating(true)
     try {
       const token = useAuthStore.getState().token
-      const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/update_status/`, {
+      const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/update_status/`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -338,7 +338,7 @@ export default function ReportDetails() {
         setShowRejectModal(false)
         setRejectionReason('')
         try {
-          const histRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/status_history/`, {
+          const histRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/status_history/`, {
             headers: { 'Authorization': `Bearer ${token}` }
           })
           if (histRes.ok) setStatusHistory(await histRes.json())
@@ -361,7 +361,7 @@ export default function ReportDetails() {
       const token = useAuthStore.getState().token
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
       if (token) headers['Authorization'] = `Bearer ${token}`
-      const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/upvote_affected/`, {
+      const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/upvote_affected/`, {
         method: 'POST', headers
       })
       const data = await res.json()
@@ -383,7 +383,7 @@ export default function ReportDetails() {
     setConfirmingResolution(true)
     try {
       const token = useAuthStore.getState().token
-      const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/confirm_resolution/`, {
+      const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/confirm_resolution/`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ confirmed, notes })
@@ -421,7 +421,7 @@ export default function ReportDetails() {
         formData.append('resolution_document', resolutionFile)
         formData.append('resolution_proof', resolutionFile)
         if (resolutionProofUrl.trim()) formData.append('resolution_proof_url', resolutionProofUrl.trim())
-        const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/update_status/`, {
+        const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/update_status/`, {
           method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData,
         })
         if (res.ok) {
@@ -432,7 +432,7 @@ export default function ReportDetails() {
           setStatusMsg({ type: 'error', text: `Failed: ${errData.error || errData.detail || 'Error'}` })
         }
       } else {
-        const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/update_status/`, {
+        const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/update_status/`, {
           method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             status: 'RESOLVED',
@@ -455,7 +455,7 @@ export default function ReportDetails() {
       // Refresh status history after resolving
       try {
         const token2 = useAuthStore.getState().token
-        const histRes = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/status_history/`, {
+        const histRes = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/status_history/`, {
           headers: { 'Authorization': `Bearer ${token2}` }
         })
         if (histRes.ok) setStatusHistory(await histRes.json())
@@ -1153,7 +1153,7 @@ export default function ReportDetails() {
               setStatusUpdating(true)
               try {
                 const token = useAuthStore.getState().token
-                const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/share_report/`, {
+                const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/share_report/`, {
                   method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                   body: JSON.stringify({ department_id: selectedDept })
                 })
@@ -1354,7 +1354,7 @@ export default function ReportDetails() {
                 setStatusUpdating(true)
                 try {
                   const token = useAuthStore.getState().token
-                  const res = await fetch(`https://smartcitizenreportingsystem.onrender.com/api/v1/reports/${id}/assign_officer/`, {
+                  const res = await fetch(`https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1/reports/${id}/assign_officer/`, {
                     method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ officer_id: selectedOfficer })
                   })

@@ -7,7 +7,7 @@ import {
   SlidersHorizontal, X, FileSpreadsheet, Lock
 } from 'lucide-react'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 export interface AuditRecord {
   id: number

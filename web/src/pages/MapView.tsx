@@ -1,8 +1,8 @@
-﻿import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useAuthStore } from '../store/authStore'
 import { MapPin, Navigation, Layers, Info, ExternalLink } from 'lucide-react'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 const STATUS_COLORS: Record<string, string> = {
   SUBMITTED: '#1D70B8', RECEIVED: '#0E7490', ASSIGNED: '#3B82F6',

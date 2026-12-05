@@ -8,7 +8,7 @@ import {
   Scale, Star
 } from 'lucide-react'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 interface SectorData {
   id: number

@@ -4,7 +4,7 @@ import { Activity, CheckCircle, AlertTriangle, Clock, TrendingUp, BarChart3, Scr
 import { useNavigate } from 'react-router-dom'
 import { Colors, darkCard, darkCardElevated, statusBadgeStyle, priorityBadgeStyle, getStatusColors, getPriorityColor, Styles, statusLabel } from '../theme'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 // Use theme tokens — matches mobile exactly
 const STATUS_COLORS: Record<string, string> = {

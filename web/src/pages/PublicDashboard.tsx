@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Activity, MapPin, Trophy, Target, ArrowLeft, ShieldCheck, CheckCircle2, Clock, Sparkles, AlertCircle, Search, Filter, Users, ShieldAlert, RefreshCw } from 'lucide-react';
 import { Colors, darkCard, statusBadgeStyle, priorityBadgeStyle, Styles } from '../theme';
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1';
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1';
 
 interface PublicReport {
   id: number;

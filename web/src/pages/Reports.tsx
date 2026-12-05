@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Search, Filter, ChevronDown, Eye, MapPin, Clock, ExternalLink, Navigation, Phone, User, Building2, Tag, Calendar, X, Timer, ShieldAlert, Users } from 'lucide-react'
 import { Colors, darkCard, statusBadgeStyle, priorityBadgeStyle, slaBadgeStyle, getSlaColor, getSlaLabel, getPriorityColor, getStatusColors, Styles, statusLabel } from '../theme'
 
-const API = 'https://smartcitizenreportingsystem.onrender.com/api/v1'
+const API = 'https://smartcitizenreportingsystem-1gsu.onrender.com/api/v1'
 
 // Table cell styles — defined before the component to avoid hoisting issues
 const thStyle: React.CSSProperties = {
