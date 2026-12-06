@@ -28,6 +28,16 @@ class DepartmentViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = DepartmentSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    def list(self, request, *args, **kwargs):
+        # Ensure all 33 Adama City departments exist even on a fresh database
+        if Department.objects.count() < 33:
+            try:
+                from django.core.management import call_command
+                call_command('seed_departments')
+            except Exception:
+                pass
+        return super().list(request, *args, **kwargs)
+
     @action(detail=True, methods=['get'])
     def officers(self, request, pk=None):
         dept = self.get_object()
