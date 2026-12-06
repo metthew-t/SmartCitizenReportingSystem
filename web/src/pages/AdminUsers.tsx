@@ -99,7 +99,68 @@ export default function AdminUsers() {
     if (role === 'city_admin' || role === 'super_admin') {
       fetchDepartments()
     }
-  }, [])
+  }, [role])
+
+  type AdminCreateRole = 'officer' | 'manager' | 'mayor' | 'city_admin' | 'super_admin'
+
+  const selectedRole: AdminCreateRole = formData.is_mayor
+    ? 'mayor'
+    : formData.is_super_admin
+      ? 'super_admin'
+      : formData.is_city_admin
+        ? 'city_admin'
+        : formData.is_manager
+          ? 'manager'
+          : 'officer'
+
+  const handleRoleSelect = (nextRole: AdminCreateRole) => {
+    if (nextRole === 'officer') {
+      setFormData(prev => ({
+        ...prev,
+        is_manager: false,
+        is_city_admin: false,
+        is_super_admin: false,
+        is_mayor: false,
+        department_name: prev.department_name === 'Waajjira Kantiibaa' ? '' : prev.department_name,
+      }))
+    } else if (nextRole === 'manager') {
+      setFormData(prev => ({
+        ...prev,
+        is_manager: true,
+        is_city_admin: false,
+        is_super_admin: false,
+        is_mayor: false,
+        department_name: prev.department_name === 'Waajjira Kantiibaa' ? '' : prev.department_name,
+      }))
+    } else if (nextRole === 'mayor') {
+      setFormData(prev => ({
+        ...prev,
+        is_mayor: true,
+        is_super_admin: false,
+        is_city_admin: false,
+        is_manager: false,
+        department_name: 'Waajjira Kantiibaa',
+      }))
+    } else if (nextRole === 'city_admin') {
+      setFormData(prev => ({
+        ...prev,
+        is_manager: false,
+        is_city_admin: true,
+        is_super_admin: false,
+        is_mayor: false,
+        department_name: '',
+      }))
+    } else if (nextRole === 'super_admin') {
+      setFormData(prev => ({
+        ...prev,
+        is_manager: false,
+        is_city_admin: true,
+        is_super_admin: true,
+        is_mayor: false,
+        department_name: '',
+      }))
+    }
+  }
 
   const fetchUsers = async () => {
     try {
@@ -155,6 +216,10 @@ export default function AdminUsers() {
       alert('Government Security Standard: Password must be at least 12 characters and contain uppercase, lowercase, digit, and special character.')
       return
     }
+    if ((role === 'city_admin' || role === 'super_admin') && (selectedRole === 'officer' || selectedRole === 'manager') && !formData.department_name.trim()) {
+      alert('Please select a Department for Officer or Sector Director (Manager).')
+      return
+    }
     setCreating(true)
     
     try {
@@ -166,11 +231,13 @@ export default function AdminUsers() {
         payload.is_super_admin = false
         payload.is_mayor = false
       }
-      // Only super admin can create city admins, super admins, or mayors
+      // Only super admin can create city admins or super admins; city admin & super admin can both create Mayor
       if (role !== 'super_admin') {
         payload.is_city_admin = false
         payload.is_super_admin = false
-        payload.is_mayor = false
+        if (role !== 'city_admin') {
+          payload.is_mayor = false
+        }
       }
 
       const res = await fetch(`${API}/auth/officer-register/`, {
@@ -278,8 +345,8 @@ export default function AdminUsers() {
   }
 
   const filteredUsers = users.filter(u => {
-    // City Admin can only oversee officers, managers, and citizens; cannot view or manage City Admins or Super Admins
-    if (role === 'city_admin' && (u.is_super_admin || u.is_city_admin || u.is_mayor)) {
+    // City Admin can oversee officers, managers, citizens, and mayor; cannot view or manage City Admins or Super Admins
+    if (role === 'city_admin' && (u.is_super_admin || u.is_city_admin)) {
       return false
     }
 
@@ -313,7 +380,12 @@ export default function AdminUsers() {
         </div>
         {role !== 'mayor' && (
           <button 
-            onClick={() => setShowModal(true)}
+            onClick={() => {
+              if ((role === 'city_admin' || role === 'super_admin') && departments.length === 0) {
+                fetchDepartments()
+              }
+              setShowModal(true)
+            }}
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
               background: '#1D70B8', color: 'white', border: 'none',
@@ -358,7 +430,7 @@ export default function AdminUsers() {
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {(['ALL', 'CITIZEN', 'OFFICER', 'MANAGER', ...(role === 'super_admin' ? ['ADMIN', 'MAYOR', 'SUPER_ADMIN'] : [])] as const).map(r => (
+            {(['ALL', 'CITIZEN', 'OFFICER', 'MANAGER', ...(role === 'city_admin' ? ['MAYOR'] : []), ...(role === 'super_admin' ? ['ADMIN', 'MAYOR', 'SUPER_ADMIN'] : [])] as const).map(r => (
               <button
                 key={r}
                 onClick={() => setFilterRole(r as any)}
@@ -464,8 +536,8 @@ export default function AdminUsers() {
                       {new Date(user.date_joined).toLocaleDateString()}
                     </td>
                     <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                      {/* Mayor is read-only — no actions. Only super_admin can manage admin/super_admin/mayor accounts */}
-                      {role !== 'mayor' && (role === 'super_admin' || (!user.is_super_admin && !user.is_city_admin && !user.is_mayor)) && (
+                      {/* Mayor is read-only — no actions. Super Admin can manage all; City Admin can manage Officers, Managers, Citizens, and Mayor */}
+                      {role !== 'mayor' && (role === 'super_admin' || (!user.is_super_admin && !user.is_city_admin)) && (
                       <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
                         <button
                           onClick={() => handleToggleActive(user)}
@@ -662,40 +734,41 @@ export default function AdminUsers() {
 
               {(role === 'city_admin' || role === 'super_admin') && (
                 <>
+                  {/* Synchronized Role Dropdown + Role Buttons */}
                   <div>
-                    <label style={{ display: 'block', color: '#334155', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Department</label>
-                    <select 
-                      value={formData.department_name}
-                      onChange={e => setFormData({...formData, department_name: e.target.value})}
-                      style={{ width: '100%', padding: '10px 12px', background: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: 8, color: '#0F172A', outline: 'none', boxSizing: 'border-box' }}
-                    >
-                      <option value="">None (City Admin / Super Admin)</option>
-                      {departments.map(d => (
-                        <option key={d.id} value={d.name}>{d.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', color: '#334155', fontSize: 12, fontWeight: 700, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                      Designated Administrative Role / Gahee Hojii
+                    <label style={{ display: 'block', color: '#334155', fontSize: 12, fontWeight: 700, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                      Designated Administrative Role / Gahee Hojii *
                     </label>
+                    <select
+                      value={selectedRole}
+                      onChange={e => handleRoleSelect(e.target.value as AdminCreateRole)}
+                      style={{
+                        width: '100%', padding: '10px 12px', marginBottom: 10,
+                        background: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: 8,
+                        color: '#0F172A', fontSize: 13, fontWeight: 600, outline: 'none', boxSizing: 'border-box'
+                      }}
+                    >
+                      <option value="officer">👮 Officer — Field Staff (Requires Department)</option>
+                      <option value="manager">👔 Manager — Sector Director (Requires Department)</option>
+                      <option value="mayor">👑 Executive Mayor — Office of Mayor (Waajjira Kantiibaa)</option>
+                      {role === 'super_admin' && (
+                        <option value="city_admin">🏛️ City Admin — Municipal Operations</option>
+                      )}
+                      {role === 'super_admin' && (
+                        <option value="super_admin">🛡️ Super Admin — System Governance</option>
+                      )}
+                    </select>
+
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
                       {/* Officer */}
                       <button
                         type="button"
-                        onClick={() => setFormData({
-                          ...formData,
-                          is_manager: false,
-                          is_city_admin: false,
-                          is_super_admin: false,
-                          is_mayor: false
-                        })}
+                        onClick={() => handleRoleSelect('officer')}
                         style={{
                           padding: '10px 8px', borderRadius: 10, cursor: 'pointer', textAlign: 'center',
-                          background: (!formData.is_manager && !formData.is_city_admin && !formData.is_super_admin && !formData.is_mayor) ? '#EFF6FF' : '#FFFFFF',
-                          border: (!formData.is_manager && !formData.is_city_admin && !formData.is_super_admin && !formData.is_mayor) ? '2px solid #1D70B8' : '1px solid #CBD5E1',
-                          color: (!formData.is_manager && !formData.is_city_admin && !formData.is_super_admin && !formData.is_mayor) ? '#1D70B8' : '#475569',
+                          background: selectedRole === 'officer' ? '#EFF6FF' : '#FFFFFF',
+                          border: selectedRole === 'officer' ? '2px solid #1D70B8' : '1px solid #CBD5E1',
+                          color: selectedRole === 'officer' ? '#1D70B8' : '#475569',
                           fontWeight: 700, fontSize: 12,
                         }}
                       >
@@ -703,21 +776,15 @@ export default function AdminUsers() {
                         <div style={{ fontSize: 10, fontWeight: 500, opacity: 0.8, marginTop: 2 }}>Field Staff</div>
                       </button>
 
-                      {/* Manager */}
+                      {/* Manager (Sector Director) */}
                       <button
                         type="button"
-                        onClick={() => setFormData({
-                          ...formData,
-                          is_manager: true,
-                          is_city_admin: false,
-                          is_super_admin: false,
-                          is_mayor: false
-                        })}
+                        onClick={() => handleRoleSelect('manager')}
                         style={{
                           padding: '10px 8px', borderRadius: 10, cursor: 'pointer', textAlign: 'center',
-                          background: (formData.is_manager && !formData.is_city_admin && !formData.is_super_admin && !formData.is_mayor) ? '#ECFDF5' : '#FFFFFF',
-                          border: (formData.is_manager && !formData.is_city_admin && !formData.is_super_admin && !formData.is_mayor) ? '2px solid #059669' : '1px solid #CBD5E1',
-                          color: (formData.is_manager && !formData.is_city_admin && !formData.is_super_admin && !formData.is_mayor) ? '#047857' : '#475569',
+                          background: selectedRole === 'manager' ? '#ECFDF5' : '#FFFFFF',
+                          border: selectedRole === 'manager' ? '2px solid #059669' : '1px solid #CBD5E1',
+                          color: selectedRole === 'manager' ? '#047857' : '#475569',
                           fontWeight: 700, fontSize: 12,
                         }}
                       >
@@ -725,23 +792,32 @@ export default function AdminUsers() {
                         <div style={{ fontSize: 10, fontWeight: 500, opacity: 0.8, marginTop: 2 }}>Sector Director</div>
                       </button>
 
+                      {/* Executive Mayor (City Admin & Super Admin can both create) */}
+                      <button
+                        type="button"
+                        onClick={() => handleRoleSelect('mayor')}
+                        style={{
+                          padding: '10px 8px', borderRadius: 10, cursor: 'pointer', textAlign: 'center',
+                          background: selectedRole === 'mayor' ? '#FFFBEB' : '#FFFFFF',
+                          border: selectedRole === 'mayor' ? '2px solid #F59E0B' : '1px solid #CBD5E1',
+                          color: selectedRole === 'mayor' ? '#B45309' : '#475569',
+                          fontWeight: 700, fontSize: 12,
+                        }}
+                      >
+                        <div>👑 Executive Mayor</div>
+                        <div style={{ fontSize: 10, fontWeight: 500, opacity: 0.8, marginTop: 2 }}>Office of Mayor</div>
+                      </button>
+
                       {/* City Admin (Super Admin only can create) */}
                       {role === 'super_admin' && (
                         <button
                           type="button"
-                          onClick={() => setFormData({
-                            ...formData,
-                            is_manager: false,
-                            is_city_admin: true,
-                            is_super_admin: false,
-                            is_mayor: false,
-                            department_name: ''
-                          })}
+                          onClick={() => handleRoleSelect('city_admin')}
                           style={{
                             padding: '10px 8px', borderRadius: 10, cursor: 'pointer', textAlign: 'center',
-                            background: (formData.is_city_admin && !formData.is_super_admin && !formData.is_mayor) ? '#EFF6FF' : '#FFFFFF',
-                            border: (formData.is_city_admin && !formData.is_super_admin && !formData.is_mayor) ? '2px solid #1D70B8' : '1px solid #CBD5E1',
-                            color: (formData.is_city_admin && !formData.is_super_admin && !formData.is_mayor) ? '#1D70B8' : '#475569',
+                            background: selectedRole === 'city_admin' ? '#EFF6FF' : '#FFFFFF',
+                            border: selectedRole === 'city_admin' ? '2px solid #1D70B8' : '1px solid #CBD5E1',
+                            color: selectedRole === 'city_admin' ? '#1D70B8' : '#475569',
                             fontWeight: 700, fontSize: 12,
                           }}
                         >
@@ -754,19 +830,12 @@ export default function AdminUsers() {
                       {role === 'super_admin' && (
                         <button
                           type="button"
-                          onClick={() => setFormData({
-                            ...formData,
-                            is_manager: false,
-                            is_city_admin: true,
-                            is_super_admin: true,
-                            is_mayor: false,
-                            department_name: ''
-                          })}
+                          onClick={() => handleRoleSelect('super_admin')}
                           style={{
                             padding: '10px 8px', borderRadius: 10, cursor: 'pointer', textAlign: 'center',
-                            background: formData.is_super_admin ? '#FEF3C7' : '#FFFFFF',
-                            border: formData.is_super_admin ? '2px solid #D97706' : '1px solid #CBD5E1',
-                            color: formData.is_super_admin ? '#B45309' : '#475569',
+                            background: selectedRole === 'super_admin' ? '#FEF3C7' : '#FFFFFF',
+                            border: selectedRole === 'super_admin' ? '2px solid #D97706' : '1px solid #CBD5E1',
+                            color: selectedRole === 'super_admin' ? '#B45309' : '#475569',
                             fontWeight: 700, fontSize: 12,
                           }}
                         >
@@ -774,32 +843,43 @@ export default function AdminUsers() {
                           <div style={{ fontSize: 10, fontWeight: 500, opacity: 0.8, marginTop: 2 }}>System Governance</div>
                         </button>
                       )}
-
-                      {/* Mayor (Super Admin only can create) */}
-                      {role === 'super_admin' && (
-                        <button
-                          type="button"
-                          onClick={() => setFormData({
-                            ...formData,
-                            is_mayor: true,
-                            is_super_admin: false,
-                            is_city_admin: false,
-                            is_manager: false,
-                            department_name: 'Waajjira Kantiibaa'
-                          })}
-                          style={{
-                            padding: '10px 8px', borderRadius: 10, cursor: 'pointer', textAlign: 'center',
-                            background: formData.is_mayor ? '#FFFBEB' : '#FFFFFF',
-                            border: formData.is_mayor ? '2px solid #F59E0B' : '1px solid #CBD5E1',
-                            color: formData.is_mayor ? '#B45309' : '#475569',
-                            fontWeight: 700, fontSize: 12,
-                          }}
-                        >
-                          <div>👑 Executive Mayor</div>
-                          <div style={{ fontSize: 10, fontWeight: 500, opacity: 0.8, marginTop: 2 }}>Office of Mayor</div>
-                        </button>
-                      )}
                     </div>
+                  </div>
+
+                  {/* Department Selection — Required for Officer & Sector Director */}
+                  <div>
+                    <label style={{ display: 'block', color: '#334155', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+                      Department {(selectedRole === 'officer' || selectedRole === 'manager') ? <span style={{ color: '#DC2626' }}>* (Required for {selectedRole === 'manager' ? 'Sector Director' : 'Officer'})</span> : ''}
+                    </label>
+                    {selectedRole === 'officer' || selectedRole === 'manager' ? (
+                      <select
+                        required
+                        value={formData.department_name}
+                        onChange={e => setFormData({ ...formData, department_name: e.target.value })}
+                        style={{ width: '100%', padding: '10px 12px', background: '#FFFFFF', border: '1px solid #CBD5E1', borderRadius: 8, color: '#0F172A', outline: 'none', boxSizing: 'border-box' }}
+                      >
+                        <option value="">-- Select Department (Required) --</option>
+                        {departments.map(d => (
+                          <option key={d.id} value={d.name}>{d.name}</option>
+                        ))}
+                      </select>
+                    ) : selectedRole === 'mayor' ? (
+                      <div style={{
+                        width: '100%', padding: '10px 12px', background: '#FFFBEB',
+                        border: '1px solid #FDE68A', borderRadius: 8, color: '#92400E',
+                        fontSize: 13, fontWeight: 600, boxSizing: 'border-box'
+                      }}>
+                        👑 Waajjira Kantiibaa (Office of the Executive Mayor — Auto-assigned)
+                      </div>
+                    ) : (
+                      <div style={{
+                        width: '100%', padding: '10px 12px', background: '#F8FAFC',
+                        border: '1px solid #E2E8F0', borderRadius: 8, color: '#475569',
+                        fontSize: 13, fontWeight: 500, boxSizing: 'border-box'
+                      }}>
+                        🏛️ All Municipal Departments (City-wide Access)
+                      </div>
+                    )}
                   </div>
                 </>
               )}

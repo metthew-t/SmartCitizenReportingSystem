@@ -201,6 +201,18 @@ class OfficerRegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError(f'Department "{value}" does not exist.')
         return value
 
+    def validate(self, attrs):
+        is_mayor = attrs.get('is_mayor', False)
+        is_super_admin = attrs.get('is_super_admin', False)
+        is_city_admin = attrs.get('is_city_admin', False)
+        dept_name = (attrs.get('department_name') or '').strip()
+
+        if not (is_mayor or is_super_admin or is_city_admin) and not dept_name:
+            raise serializers.ValidationError({
+                'department_name': 'Department is required for Officer and Sector Director (Manager) accounts.'
+            })
+        return attrs
+
     def create(self, validated_data):
         from core.models import Department, OfficerProfile
         dept_name = validated_data.get('department_name', '')
@@ -232,14 +244,17 @@ class OfficerRegisterSerializer(serializers.Serializer):
             is_staff = False
             is_superuser = False
 
-        dept = Department.objects.filter(name__iexact=dept_name).first() if dept_name else None
+        if is_mayor:
+            dept, _ = Department.objects.get_or_create(name='Waajjira Kantiibaa', defaults={'is_active': True})
+        else:
+            dept = Department.objects.filter(name__iexact=dept_name).first() if dept_name else None
         phone = validated_data.get('phone_number', '').strip() or None
 
         user = User.objects.create_user(
             phone_number=phone,
             email=validated_data['email'],
             password=validated_data['password'],
-            is_officer=True,
+            is_officer=not is_mayor,
             is_department_manager=False if is_mayor else (is_manager or is_city_admin),
             is_city_admin=is_city_admin,
             is_super_admin=is_super_admin,

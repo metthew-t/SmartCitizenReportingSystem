@@ -319,11 +319,13 @@ class OfficerRegisterView(APIView):
             data['is_super_admin'] = False
             data['is_mayor'] = False
 
-        # Only super admin can create city admins, super admins, or mayors
+        # Only super admin can create city admins or super admins.
+        # Both city admin and super admin can create Mayor accounts.
         if not is_super:
             data['is_city_admin'] = False
             data['is_super_admin'] = False
-            data['is_mayor'] = False
+            if not user.is_city_admin:
+                data['is_mayor'] = False
 
         serializer = OfficerRegisterSerializer(data=data)
         if serializer.is_valid():
@@ -732,9 +734,8 @@ class AdminResetPasswordView(APIView):
             # City admin cannot reset super admin passwords
             requester_is_super = bool(requester.is_superuser or getattr(requester, 'is_super_admin', False))
             target_is_super = bool(target_user.is_superuser or getattr(target_user, 'is_super_admin', False))
-            target_is_mayor = bool(getattr(target_user, 'is_mayor', False))
-            if (target_is_super or target_is_mayor) and not requester_is_super:
-                return Response({'error': 'Only Super Admin can reset Mayor or Super Admin passwords.'}, status=status.HTTP_403_FORBIDDEN)
+            if target_is_super and not requester_is_super:
+                return Response({'error': 'Only Super Admin can reset Super Admin passwords.'}, status=status.HTTP_403_FORBIDDEN)
             _finish_reset(target_user)
             return Response({'message': f'Password for {target_user.email or target_user.phone_number} has been reset. Mandatory password change SMS triggered.'})
 
@@ -791,11 +792,10 @@ class UserListView(APIView):
             if target_user.id == user.id:
                 return Response({'error': 'Cannot delete your own account'}, status=status.HTTP_400_BAD_REQUEST)
             
-            # Super admin or Mayor accounts can only be deleted by Super Admin
+            # Super admin accounts can only be deleted by Super Admin; Mayor can be deleted by City Admin or Super Admin
             target_is_super = bool(target_user.is_superuser or getattr(target_user, 'is_super_admin', False))
-            target_is_mayor = bool(getattr(target_user, 'is_mayor', False))
-            if (target_is_super or target_is_mayor) and not is_super:
-                return Response({'error': 'Only Super Admin can delete a Super Admin or Mayor account.'}, status=status.HTTP_403_FORBIDDEN)
+            if target_is_super and not is_super:
+                return Response({'error': 'Only Super Admin can delete a Super Admin account.'}, status=status.HTTP_403_FORBIDDEN)
             
             # City admin accounts can only be deleted by super admin
             if target_user.is_city_admin and not is_super:
@@ -826,11 +826,10 @@ class UserListView(APIView):
         except User.DoesNotExist:
             return Response({'error': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
 
-        # Super admin or Mayor accounts can only be edited by Super Admin
+        # Super admin accounts can only be edited by Super Admin; Mayor can be edited by City Admin or Super Admin
         target_is_super = bool(target_user.is_superuser or getattr(target_user, 'is_super_admin', False))
-        target_is_mayor = bool(getattr(target_user, 'is_mayor', False))
-        if (target_is_super or target_is_mayor) and not caller_is_super:
-            return Response({'error': 'Only Super Admin can edit a Super Admin or Mayor account.'}, status=status.HTTP_403_FORBIDDEN)
+        if target_is_super and not caller_is_super:
+            return Response({'error': 'Only Super Admin can edit a Super Admin account.'}, status=status.HTTP_403_FORBIDDEN)
 
         # City admin accounts can only be edited by super admin
         if target_user.is_city_admin and not caller_is_super:
