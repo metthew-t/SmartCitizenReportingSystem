@@ -197,6 +197,8 @@ class OfficerRegisterSerializer(serializers.Serializer):
         from core.models import Department
         if not value or value in ['City Administration', 'All Departments', 'Bulchiinsa Magaalaa']:
             return value
+        if value.strip().lower() == 'waajjira kantiibaa':
+            return 'Waajjira Kantiibaa'
         if not Department.objects.filter(name__iexact=value).exists():
             raise serializers.ValidationError(f'Department "{value}" does not exist.')
         return value
